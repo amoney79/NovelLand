@@ -1,6 +1,9 @@
+import com.android.build.gradle.BaseExtension
+
 allprojects {
     repositories {
         google()
+        maven { url = uri("https://maven.google.com") }
         mavenCentral()
     }
 }
@@ -17,20 +20,15 @@ subprojects {
 }
 subprojects {
     project.evaluationDependsOn(":app")
-}
-
-subprojects {
-    val configureAndroid = Action<Project> {
-        if (plugins.hasPlugin("com.android.application") || plugins.hasPlugin("com.android.library")) {
-            configure<com.android.build.gradle.BaseExtension> {
-                compileSdkVersion(36)
-            }
-        }
+    val setCompileSdk = {
+        (project.extensions.findByName("android") as? BaseExtension)?.compileSdkVersion(37)
     }
-    if (state.executed) {
-        configureAndroid.execute(this)
+    if (project.state.executed) {
+        setCompileSdk()
     } else {
-        afterEvaluate(configureAndroid)
+        project.afterEvaluate {
+            setCompileSdk()
+        }
     }
 }
 
